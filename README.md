@@ -37,8 +37,11 @@ Progress is saved on the phone and included in Android's automatic backup.
 
 ## Install on an Android phone
 
-1. On the phone, open the [latest release](../../releases/latest) and tap
-   **AirForceAcademyReady-release.apk** to download it.
+1. Get **AirForceAcademyReady-release.apk** onto the phone, either:
+   - from the repository's [Releases](../../releases) page, opened on the phone
+     (see "Publishing a release" below), or
+   - from the latest [Build APK run](../../actions/workflows/build-apk.yml)
+     under **Artifacts** (sign in to GitHub; it downloads as a .zip to unzip).
 2. Open the downloaded file. If Android asks, allow your browser or Files app
    to **install unknown apps**, then tap **Install**.
 3. Open **Air Force Academy Ready**, tap ⚙, and enter your son's name and grade.
@@ -56,8 +59,15 @@ Requires JDK 17+ and the Android SDK (API 35).
 The APK is written to `app/build/outputs/apk/release/AirForceAcademyReady-release.apk`.
 Run the tests with `./gradlew testDebugUnitTest`.
 
-Every push to `main` also builds the APK with GitHub Actions; pushing a tag
-such as `v1.0.1` attaches the APK to a GitHub release.
+Every push to `main` also builds the APK with GitHub Actions.
+
+### Publishing a release
+
+On GitHub, open **Releases → Draft a new release**, type a new tag such as
+`v1.0.0`, and click **Publish release**. The *Build APK* workflow then builds
+the app and attaches `AirForceAcademyReady-release.apk` to that release in a
+few minutes, so it can be downloaded straight from a phone. For an update,
+raise `versionCode` and `versionName` in `app/build.gradle.kts` first.
 
 ### About signing
 
