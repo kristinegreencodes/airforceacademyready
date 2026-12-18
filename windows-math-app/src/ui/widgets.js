@@ -1,7 +1,7 @@
 // Hands-on widgets the learner manipulates. Each returns a controller:
 //   { el, ready(), check() -> {ok, nudge?, mistakes?}, showAnswer(), solve(), lock() }
 // `onChange` is called whenever the learner changes something (so the Check button can light up).
-import { h, s, fmt, dec } from '../lib/util.js';
+import { h, s, fmt, dec, tap, isTouch } from '../lib/util.js';
 import { richHtml } from '../lib/text.js';
 import { sfx } from '../lib/sound.js';
 import { numberLineSvg, coordSvg, dotPlotSvg } from './visuals.js';
@@ -67,7 +67,7 @@ function numberLinePlace(w, color, onChange) {
       e.preventDefault();
     }
   });
-  const el = h('div', { class: 'widget w-numberline' }, svg, h('div', { class: 'widget-tip' }, 'Click the number line to place your point.'));
+  const el = h('div', { class: 'widget w-numberline' }, svg, h('div', { class: 'widget-tip' }, `${tap()} the number line to place your point.`));
   return {
     el,
     ready: () => value !== null,
@@ -253,7 +253,7 @@ function coordPlot(w, color, onChange) {
   svg.addEventListener('pointerleave', () => { ghost.style.display = 'none'; });
   svg.addEventListener('pointerdown', (e) => { if (!locked) { sfx.tap(); place(toPt(e)); } });
   return {
-    el: h('div', { class: 'widget w-coord' }, svg, h('div', { class: 'widget-tip' }, 'Click where the point goes.')),
+    el: h('div', { class: 'widget w-coord' }, svg, h('div', { class: 'widget-tip' }, `${tap()} where the point goes.`)),
     ready: () => !!pt,
     check: () => ({ ok: pt[0] === w.target[0] && pt[1] === w.target[1] }),
     showAnswer() { ans.style.display = ''; ans.setAttribute('cx', X(w.target[0])); ans.setAttribute('cy', Y(w.target[1])); },
@@ -270,7 +270,7 @@ function oopWidget(w, color, onChange) {
   let locked = false;
   const line = h('div', { class: 'oop-line' });
   const history = h('div', { class: 'oop-history' });
-  const msg = h('div', { class: 'oop-msg' }, 'Click the operation you should do first.');
+  const msg = h('div', { class: 'oop-msg' }, `${tap()} the operation you should do first.`);
   const tokenText = (t) => (typeof t === 'number' ? fmt(t) : t);
   const render = (flash) => {
     line.replaceChildren();
@@ -441,7 +441,7 @@ function binsWidget(w, color, onChange) {
   layout();
   return {
     el: h('div', { class: 'widget w-bins' }, tray, h('div', { class: 'bins', style: { gridTemplateColumns: `repeat(${w.bins.length}, 1fr)` } }, binEls),
-      h('div', { class: 'widget-tip' }, 'Click a card, then click the box it belongs in. (You can also drag.)')),
+      h('div', { class: 'widget-tip' }, `${tap()} a card, then ${tap(true)} the box it belongs in.${isTouch() ? '' : ' (You can also drag.)'}`)),
     ready: () => placement.size === w.items.length,
     check: () => {
       let ok = true;
@@ -467,6 +467,7 @@ function binsWidget(w, color, onChange) {
 // ---------------- Build a dot plot ----------------
 function dotPlotBuild(w, color, onChange) {
   const counts = {};
+  const added = []; // values in the order they were added, for Undo
   let locked = false;
   const target = {};
   w.data.forEach((v) => { target[v] = (target[v] || 0) + 1; });
@@ -481,8 +482,9 @@ function dotPlotBuild(w, color, onChange) {
       zone.addEventListener('pointerdown', (e) => {
         if (locked) return;
         sfx.tap();
-        if (e.button === 2 || e.shiftKey) counts[v] = Math.max(0, (counts[v] || 0) - 1);
-        else counts[v] = (counts[v] || 0) + 1;
+        if (e.button === 2 || e.shiftKey) {
+          if (counts[v]) { counts[v]--; const k = added.lastIndexOf(v); if (k >= 0) added.splice(k, 1); }
+        } else { counts[v] = (counts[v] || 0) + 1; added.push(v); }
         draw();
         onChange();
       });
@@ -492,15 +494,21 @@ function dotPlotBuild(w, color, onChange) {
     holder.replaceChildren(svg);
   };
   draw();
-  const undo = h('button', { class: 'btn btn-small btn-ghost', onClick: () => { if (!locked) { for (const k in counts) delete counts[k]; draw(); onChange(); } } }, 'Clear');
+  const undo = h('button', { class: 'btn btn-small btn-ghost', onClick: () => {
+    if (locked || !added.length) return;
+    const v = added.pop();
+    counts[v] = Math.max(0, (counts[v] || 0) - 1);
+    sfx.tap(); draw(); onChange();
+  } }, '↶ Undo');
+  const clear = h('button', { class: 'btn btn-small btn-ghost', onClick: () => { if (!locked) { for (const k in counts) delete counts[k]; added.length = 0; draw(); onChange(); } } }, 'Clear');
   return {
-    el: h('div', { class: 'widget w-dotplot' }, holder, h('div', { class: 'widget-tip' }, 'Click above a number to add a dot. Right-click to remove one. ', undo)),
+    el: h('div', { class: 'widget w-dotplot' }, holder, h('div', { class: 'widget-tip' }, `${tap()} above a number to add a dot.${isTouch() ? '' : ' Right-click to remove one.'} `, undo, ' ', clear)),
     ready: () => Object.values(counts).some((n) => n > 0),
     check: () => {
       for (let v = w.min; v <= w.max; v++) if ((counts[v] || 0) !== (target[v] || 0)) return { ok: false };
       return { ok: true };
     },
-    showAnswer() { for (const k in counts) delete counts[k]; Object.assign(counts, target); draw(); },
+    showAnswer() { for (const k in counts) delete counts[k]; Object.assign(counts, target); added.length = 0; draw(); },
     solve() { this.showAnswer(); onChange(); },
     lock() { locked = true; },
     unlock() { locked = false; },

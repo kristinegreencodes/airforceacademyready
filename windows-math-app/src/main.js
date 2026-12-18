@@ -89,5 +89,17 @@ const ctx = {
 store.subscribe(() => applySettings());
 render();
 
+// Android back button (called by the Android app): close what is on top, or go
+// back to the home page. Returns false when there is nothing left to go back to,
+// so Android can close the app.
+window.__appBack = () => {
+  // Esc already closes dialogs and leaves lessons; send it to <body> so the
+  // dialog's own handler stops it before the lesson sees it.
+  const esc = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  if (document.querySelector('.modal-backdrop') || document.querySelector('.player')) { esc(); return true; }
+  if (store.get().name && route.name !== 'learn') { go('learn'); return true; }
+  return false;
+};
+
 // for automated checks
 window.__app = { go, ctx, store, UNITS };

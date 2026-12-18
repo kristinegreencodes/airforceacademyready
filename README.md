@@ -77,7 +77,7 @@ an update without losing progress. That is fine for installing on your own
 phones, but if you ever publish to Google Play, create a private upload key
 instead.
 
-## Math Lift-Off: 6th grade math for Windows
+## Math Lift-Off: 6th grade math for Windows and Android
 
 The [`windows-math-app`](windows-math-app/) folder holds **Math Lift-Off**, a
 Windows app with 79 hands-on 6th grade math lessons (whole numbers through
@@ -86,6 +86,12 @@ Download the installer from the latest
 [Build Windows math app run](../../actions/workflows/build-windows-app.yml)
 under **Artifacts**, or from a release. See its
 [README](windows-math-app/README.md) for details.
+
+The same lessons come as an Android app in
+[`android-math-app`](android-math-app/): download the APK from the latest
+[Build Android math app run](../../actions/workflows/build-math-apk.yml)
+under **Artifacts**, or from a release. Its
+[README](android-math-app/README.md) explains how to install it.
 
 ## Disclaimer
 

@@ -1,5 +1,5 @@
 // The app's pages: Learn (units and lesson paths), Practice, Progress and Settings.
-import { h, s, fmt } from '../lib/util.js';
+import { h, s, fmt, isTouch } from '../lib/util.js';
 import { richHtml } from '../lib/text.js';
 import { store, levelInfo } from '../lib/store.js';
 import { sfx, voice } from '../lib/sound.js';
@@ -135,7 +135,7 @@ function unitPage(main, route, ctx) {
       h('span', { class: 'node-circle' }, state === 'done' ? '✓' : String(i + 1)),
       state === 'current' ? h('span', { class: 'node-start' }, 'START') : null);
     const labelEl = h('div', { class: 'node-label' }, h('div', { class: 'node-title' }, l.title), rec?.done ? starsEl(rec.stars) : h('div', { class: 'node-blurb' }, l.short || ''));
-    const row = h('div', { class: 'path-row', style: { transform: `translateX(${offsets[i % offsets.length]}px)` } }, node, labelEl);
+    const row = h('div', { class: 'path-row', style: { '--x': `${offsets[i % offsets.length]}px` } }, node, labelEl);
     if (route.justDid === l.id) row.classList.add('just-did');
     path.appendChild(row);
   });
@@ -222,7 +222,7 @@ function practicePage(main, route, ctx) {
           r?.done ? starsEl(r.stars) : h('span', { class: 'muted small' }, 'not started'),
           h('button', { class: 'btn btn-small btn-ghost', onClick: () => ctx.startPractice(l.id, 'practice') }, 'Practice'));
       })))));
-  main.append(h('h1', { class: 'page-title' }, 'Practice'), h('p', { class: 'page-sub' }, 'Practice never runs out: every round has new numbers.'), mix, reviewEl, h('h2', { class: 'section-title' }, 'Practice any topic'), byUnit);
+  put(main, h('h1', { class: 'page-title' }, 'Practice'), h('p', { class: 'page-sub' }, 'Practice never runs out: every round has new numbers.'), mix, reviewEl, h('h2', { class: 'section-title' }, 'Practice any topic'), byUnit);
 }
 
 // ---------------- Progress ----------------
@@ -261,7 +261,7 @@ function progressPage(main, route, ctx) {
             h('td', null, r?.lastDone || '—'));
         })));
   }));
-  main.append(
+  put(main,
     h('h1', { class: 'page-title' }, `${s0.name}’s progress`),
     h('p', { class: 'page-sub' }, 'For learners and grown-ups. The “Feeling” column is the self check at the end of each lesson.'),
     tiles,
@@ -284,19 +284,24 @@ function settingsPage(main, route, ctx) {
     h('div', { class: 'settings card' },
       h('div', { class: 'set-row' }, h('div', { class: 'set-label' }, 'Your name'), h('div', { class: 'name-edit' }, nameInput, h('button', { class: 'btn btn-small btn-primary', onClick: () => { if (nameInput.value.trim()) { store.setName(nameInput.value); ctx.go('settings'); } } }, 'Save'))),
       toggle('sound', 'Sounds', 'Little chimes for right and wrong answers.'),
-      toggle('readAloud', 'Read-aloud button', voice.available() ? 'Shows a 🔊 button in lessons that reads the question out loud.' : 'Read-aloud is not available on this computer.'),
+      toggle('readAloud', 'Read-aloud button', voice.available() ? 'Shows a 🔊 button in lessons that reads the question out loud.' : 'Read-aloud is not available on this device.'),
       seg('textSize', 'Text size', [['normal', 'Normal'], ['large', 'Large']]),
       seg('dailyGoal', 'Daily goal', [[30, 'Easy · 30 XP'], [50, 'Regular · 50 XP'], [100, 'Serious · 100 XP']])),
     h('div', { class: 'settings card' },
-      h('div', { class: 'set-row' }, h('div', null, h('div', { class: 'set-label' }, 'Start over'), h('div', { class: 'set-sub' }, 'Erase all stars, XP and streaks on this computer.')),
+      h('div', { class: 'set-row' }, h('div', null, h('div', { class: 'set-label' }, 'Start over'), h('div', { class: 'set-sub' }, 'Erase all stars, XP and streaks on this device.')),
         h('button', { class: 'btn btn-danger btn-small', onClick: async () => {
           if (await modal({ title: 'Erase all progress?', text: 'This can’t be undone.', ok: 'Erase', cancel: 'Cancel', danger: true })) { store.reset(); ctx.go('learn'); }
         } }, 'Reset progress'))),
     h('div', { class: 'about card' },
       h('h3', null, 'About Math Lift-Off'),
       h('p', null, `${ALL_LESSONS.length} lessons in ${UNITS.length} units that follow the chapters of a 6th grade catch-up math workbook: whole numbers, the four operations, fractions, decimals, algebra, probability, data, length, shapes, area, volume and position.`),
-      h('p', null, 'Each lesson teaches one idea at a time with pictures and hands-on questions, then gives fresh practice. Progress is saved on this computer only.'),
-      h('p', { class: 'muted small' }, 'Keyboard: Enter = Check / Continue · 1–4 = pick an answer · Esc = leave lesson · F11 = full screen · Ctrl + / Ctrl − = zoom')));
+      h('p', null, 'Each lesson teaches one idea at a time with pictures and hands-on questions, then gives fresh practice. Progress is saved on this device only.'),
+      isTouch() ? null : h('p', { class: 'muted small' }, 'Keyboard: Enter = Check / Continue · 1–4 = pick an answer · Esc = leave lesson · F11 = full screen · Ctrl + / Ctrl − = zoom')));
+}
+
+/** Like main.append(), but leaves out parts that are null (append would print "null"). */
+function put(main, ...kids) {
+  main.append(...kids.filter(Boolean));
 }
 
 // ---------------- First run ----------------

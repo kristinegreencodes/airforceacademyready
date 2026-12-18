@@ -87,7 +87,7 @@ function exprText(tokens) {
 
 function oopWidgetGen(r) {
   const tokens = randomExpr(r);
-  return widget('Solve it step by step. Click the operation that comes **first**.', { type: 'oop', tokens }, `The answer is **${evalTokens(tokens)}**.`);
+  return widget('Solve it step by step. Pick the operation that comes **first**.', { type: 'oop', tokens }, `The answer is **${evalTokens(tokens)}**.`);
 }
 
 function oopInput(r) {
@@ -221,8 +221,8 @@ export default {
           ],
           tip: 'Remember **PEMDAS**: “Please Excuse My Dear Aunt Sally.”',
         }),
-        widget('Click the operation you should do **first**.', { type: 'oop', tokens: [3, '+', 7, '×', 9] }, 'Multiply first: 7 × 9 = 63. Then 3 + 63 = **66**.'),
-        widget('Parentheses first! Click the operations in the right order.', { type: 'oop', tokens: ['(', 12, '+', 9, ')', '×', '(', 20, '÷', 4, ')'] }, '(12 + 9) = 21 and (20 ÷ 4) = 5. Then 21 × 5 = **105**.'),
+        widget('Pick the operation you should do **first**.', { type: 'oop', tokens: [3, '+', 7, '×', 9] }, 'Multiply first: 7 × 9 = 63. Then 3 + 63 = **66**.'),
+        widget('Parentheses first! Pick the operations in the right order.', { type: 'oop', tokens: ['(', 12, '+', 9, ')', '×', '(', 20, '÷', 4, ')'] }, '(12 + 9) = 21 and (20 ÷ 4) = 5. Then 21 × 5 = **105**.'),
         widget('Same level? Go **left to right**.', { type: 'oop', tokens: [48, '÷', 6, '×', 2] }, '÷ comes first because it’s on the left: 48 ÷ 6 = 8, then 8 × 2 = **16**.'),
         widget('With an exponent:', { type: 'oop', tokens: [5, '^', 2, '+', 3, '×', '(', 10, '−', 6, ')'] }, '(10 − 6) = 4, 5^2 = 25, 3 × 4 = 12, 25 + 12 = **37**.'),
         input('Now in your head: **20 − 4 × 3 + 1** = [?]', 9, '4 × 3 = 12 first. Then left to right: 20 − 12 = 8, 8 + 1 = **9**.', { hint: 'Multiply first, then go left to right.' }),

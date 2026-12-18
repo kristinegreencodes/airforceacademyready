@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Math Lift-Off logo: a paper plane climbing off a dotted runway.
+     Drawn in the app logo's 64-unit grid, scaled into the icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="1.1"
+        android:scaleY="1.1"
+        android:translateX="19.4"
+        android:translateY="19.1">
+        <path android:fillColor="#FFD43B" android:pathData="M8.89,49.86 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z" />
+        <path android:fillColor="#FFD43B" android:pathData="M15.90,47.23 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z" />
+        <path android:fillColor="#FFD43B" android:pathData="M22.40,43.50 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z" />
+        <path android:fillColor="#FFD43B" android:pathData="M28.09,38.64 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M18,34 L54,12 L40,50 L33,38 Z" />
+        <path android:fillColor="#D0DBFF" android:pathData="M33,38 L54,12 L28,33 Z" />
+        <path android:fillColor="#BAC8FF" android:pathData="M33,38 L36,47 L40,50 Z" />
+    </group>
+</vector>

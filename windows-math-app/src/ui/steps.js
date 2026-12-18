@@ -1,5 +1,5 @@
 // Renders one lesson step (a card) and gives the lesson player a controller for it.
-import { h, makeRng } from '../lib/util.js';
+import { h, makeRng, tap } from '../lib/util.js';
 import { richHtml } from '../lib/text.js';
 import { check as checkAnswer, answerText } from '../lib/answers.js';
 import { sfx } from '../lib/sound.js';
@@ -237,7 +237,7 @@ function orderStep(step, color, onChange) {
   render();
   const el = h('div', { class: 'step step-q' }, prompt(step, color),
     h('div', { class: 'order-ends' }, h('span', null, step.firstLabel || 'least'), h('span', null, step.lastLabel || 'greatest')),
-    slots, pool, h('div', { class: 'widget-tip' }, 'Click the cards in order. Click a placed card to take it back.'));
+    slots, pool, h('div', { class: 'widget-tip' }, `${tap()} the cards in order. ${tap()} a placed card to take it back.`));
   return {
     el,
     kind: 'question',
@@ -295,7 +295,7 @@ function matchStep(step, color, onChange) {
   };
   const el = h('div', { class: 'step step-q' }, prompt(step, color),
     h('div', { class: 'match-cols' }, h('div', { class: 'match-col' }, leftBtns), h('div', { class: 'match-col' }, rightBtns)),
-    h('div', { class: 'widget-tip' }, 'Click an item on the left, then its partner on the right.'));
+    h('div', { class: 'widget-tip' }, `${tap()} an item on the left, then its partner on the right.`));
   return {
     el,
     kind: 'question',

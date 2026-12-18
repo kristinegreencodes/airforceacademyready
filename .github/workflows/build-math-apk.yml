@@ -1,0 +1,74 @@
+name: Build Android math app
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths:
+      - "windows-math-app/**"
+      - "android-math-app/**"
+      - "keystore/**"
+      - ".github/workflows/build-math-apk.yml"
+  pull_request:
+    paths:
+      - "windows-math-app/**"
+      - "android-math-app/**"
+      - "keystore/**"
+      - ".github/workflows/build-math-apk.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: windows-math-app/package-lock.json
+
+      # The phone app shows the same lessons as the Windows app, so build them
+      # first. Electron itself is not needed for this.
+      - name: Install
+        working-directory: windows-math-app
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: npm ci
+
+      - name: Check every lesson and practice question
+        working-directory: windows-math-app
+        run: npm test
+
+      - name: Build the lessons
+        working-directory: windows-math-app
+        run: npm run build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the APK
+        run: ./gradlew --no-daemon -p android-math-app assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathLiftOff-Android-apk
+          path: android-math-app/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Attach APK to the GitHub release
+        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android-math-app/app/build/outputs/apk/release/*.apk

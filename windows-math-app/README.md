@@ -4,6 +4,9 @@ A Windows app that teaches **6th grade math** the hands-on way: one idea at a
 time, with pictures, things to drag and click, and instant feedback on every
 answer. Practice questions are made fresh each time, so practice never runs out.
 
+There is also an **Android version** with the same lessons: see
+[android-math-app](../android-math-app/README.md).
+
 ## What's inside
 
 **15 units, 79 lessons**, in the same order as the chapters of the 6th grade
@@ -93,6 +96,10 @@ a real browser and fails on any error. It needs Playwright with Chromium.
   `steps` and `practice` generators that make new questions from a seed.
 - `src/lib/` – answer checking, math helpers, saving progress, sounds
 - `test/` – content and logic tests
+
+The same `dist/` build is packed into the Android app in
+`../android-math-app`, so lessons only need writing once. The pages adapt to
+phone screens and touch on their own.
 
 ## About the content
 

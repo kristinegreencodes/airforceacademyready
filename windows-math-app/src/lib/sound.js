@@ -52,9 +52,14 @@ export const sfx = {
   },
 };
 
+// In the Android app, the page cannot use speechSynthesis, so the app passes
+// text to Android's own text-to-speech through window.AndroidApp.
+const android = () => (typeof window !== 'undefined' && window.AndroidApp) || null;
+
 export const voice = {
-  available: () => 'speechSynthesis' in window,
+  available: () => !!android() || 'speechSynthesis' in window,
   speak(text) {
+    if (android()) { android().speak(speechText(text)); return; }
     if (!this.available()) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(speechText(text));
@@ -69,6 +74,7 @@ export const voice = {
     window.speechSynthesis.speak(u);
   },
   stop() {
+    if (android()) { android().stopSpeaking(); return; }
     if (this.available()) window.speechSynthesis.cancel();
   },
 };

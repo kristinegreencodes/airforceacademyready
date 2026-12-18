@@ -132,3 +132,11 @@ export function daysBetween(aKey, bKey) {
 export function sleep(ms) {
   return new Promise((res) => setTimeout(res, ms));
 }
+
+/** True on phones and tablets (finger, not mouse). */
+export const isTouch = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+/** "Tap" on touch screens, "Click" with a mouse. */
+export const tap = (lower = false) => {
+  const w = isTouch() ? 'Tap' : 'Click';
+  return lower ? w.toLowerCase() : w;
+};
